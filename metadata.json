@@ -1,0 +1,6 @@
+{
+  "name": "Not Alone — Official Ebook Store",
+  "description": "Official digital store for NOT ALONE: Dealing with loneliness. Overcoming depression. by Adebayo Akinrinola.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
