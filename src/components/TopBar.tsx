@@ -1,16 +1,15 @@
 import React from 'react';
+import { Download } from 'lucide-react';
 
 interface TopBarProps {
   onNavigate: (path: string) => void;
-  onBuyClick: () => void;
-  priceNgn: number;
+  onDownloadClick: () => void;
   isStorefront: boolean;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
   onNavigate,
-  onBuyClick,
-  priceNgn,
+  onDownloadClick,
   isStorefront,
 }) => {
   const scrollOrNavigate = (hash: string) => {
@@ -39,7 +38,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           NOT ALONE
         </a>
 
-        {/* Zone 2: 4 concise single-line navigation links */}
+        {/* Zone 2: Clean single-line navigation links */}
         <nav
           aria-label="Primary"
           className="hidden md:flex items-center gap-7 text-sm font-medium text-[#525252]"
@@ -65,27 +64,19 @@ export const TopBar: React.FC<TopBarProps> = ({
           >
             Author
           </button>
-          <a
-            href="/recover"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/recover');
-            }}
-            className="hover:text-[#171717] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-          >
-            Recover Purchase
-          </a>
         </nav>
 
         {/* Zone 3: 1 Primary CTA */}
         <div className="shrink-0">
-          <button
-            type="button"
-            onClick={onBuyClick}
-            className="inline-flex min-h-[40px] items-center justify-center rounded-md bg-[#E85D04] px-4 py-2 text-xs font-semibold tracking-wide text-white hover:bg-[#D04E00] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717]"
+          <a
+            href="/api/ebook/download"
+            download="Not_Alone_-_Adebayo_Akinrinola.pdf"
+            onClick={onDownloadClick}
+            className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md bg-[#E85D04] px-4 py-2 text-xs font-semibold tracking-wide text-white hover:bg-[#D04E00] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717]"
           >
-            BUY NOW – ₦{priceNgn.toLocaleString('en-NG')}
-          </button>
+            <Download className="h-3.5 w-3.5" />
+            DOWNLOAD FREE PDF
+          </a>
         </div>
       </div>
     </header>

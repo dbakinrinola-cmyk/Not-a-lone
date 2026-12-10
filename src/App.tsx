@@ -1,14 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, Lock, FileDown, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, FileDown, ShieldCheck, BookOpen } from 'lucide-react';
 import bookCoverImg from './assets/images/book-cover.png';
-import authorPortraitImg from './assets/images/author-portrait.png';
 import { TopBar } from './components/TopBar';
-import { CheckoutModal } from './components/CheckoutModal';
 import { PaymentSuccessView } from './components/PaymentSuccessView';
 import { DownloadAuthView } from './components/DownloadAuthView';
 import { RecoverPurchaseView } from './components/RecoverPurchaseView';
 import { AdminDashboard } from './components/AdminDashboard';
 import type { BookPublicInfo } from './types';
+
+const AUTHOR_PORTRAIT_PATH =
+  '/assets/aistudio/file_000000008ef481f4bd5d7325218d4c19_daef19ad.png';
 
 const FALLBACK_BOOK: BookPublicInfo = {
   title: 'NOT ALONE',
@@ -18,7 +19,8 @@ const FALLBACK_BOOK: BookPublicInfo = {
   publisher: 'BookRix GmbH & Co. KG',
   publicationDate: 'December 27th, 2020',
   pageCount: 54,
-  priceNgn: 7500,
+  priceNgn: 0,
+  isFree: true,
   currency: 'NGN',
   description:
     'It is not the will of God for anyone to live in depression. God has provided a way out of depression through His word and the Holy Spirit. In these troubled times, it is important to learn how to deal with depression and loneliness in God’s own way.\n\nAcross twelve candid, scripture-grounded chapters, Adebayo Akinrinola examines loneliness in a hyper-connected world, emotional imprisonment, navigating single life and grief, drawing strength from the Joy of the Lord and the Holy Spirit, the healing power of sincere human connection, and knowing when to seek wise professional help.',
@@ -52,7 +54,7 @@ function parseRoute() {
 export default function App() {
   const [route, setRoute] = useState(parseRoute);
   const [book, setBook] = useState<BookPublicInfo>(FALLBACK_BOOK);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [downloadStarted, setDownloadStarted] = useState(false);
 
   const loadBook = useCallback(() => {
     fetch('/api/book')
@@ -83,6 +85,10 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
+  const handleDownloadStarted = () => {
+    setDownloadStarted(true);
+  };
+
   // Admin workspace route
   if (route.path === '/admin' || route.path.startsWith('/admin/')) {
     return <AdminDashboard onReturnHome={() => navigate('/')} onBookUpdated={loadBook} />;
@@ -101,8 +107,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#FAFAF8] text-[#171717]">
       <TopBar
         onNavigate={navigate}
-        onBuyClick={() => setCheckoutOpen(true)}
-        priceNgn={book.priceNgn}
+        onDownloadClick={handleDownloadStarted}
         isStorefront={isStorefront}
       />
 
@@ -123,7 +128,7 @@ export default function App() {
           <RecoverPurchaseView onReturnHome={() => navigate('/')} />
         ) : (
           <>
-            {/* Section 1: Storefront Hero & Contiguous Purchase Module */}
+            {/* Section 1: Storefront Hero & Free Download Module */}
             <section
               id="the-book"
               className="mx-auto max-w-6xl px-6 py-12 sm:py-20"
@@ -141,7 +146,7 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Contiguous Purchase Module */}
+                {/* Contiguous Free Download Module */}
                 <div className="flex flex-col justify-center">
                   <p className="text-xs font-medium text-[#737373]">
                     {book.author}
@@ -164,32 +169,43 @@ export default function App() {
                     ))}
                   </div>
 
-                  {/* Contiguous Price & Purchase Action */}
+                  {/* Contiguous Free Download Action */}
                   <div className="mt-8 rounded-xl border border-[#E7E5E0] bg-white p-6">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                       <div>
                         <p className="text-xs font-medium text-[#737373]">
                           Complete Digital Edition (PDF Download)
                         </p>
-                        <div className="mt-1 flex items-baseline gap-2">
-                          <span className="text-3xl font-bold tracking-tight text-[#171717] tabular-nums">
-                            ₦{book.priceNgn.toLocaleString('en-NG')}
+                        <div className="mt-1 flex items-baseline gap-2.5">
+                          <span className="text-3xl font-bold tracking-tight text-[#171717]">
+                            Free
                           </span>
                           <span className="text-xs font-medium text-[#737373]">
-                            NGN · One-time payment
+                            Instant download · No sign-up required
                           </span>
                         </div>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => setCheckoutOpen(true)}
-                        className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-[#E85D04] px-7 py-3 text-sm font-semibold tracking-wide text-white hover:bg-[#D04E00] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717]"
+                      <a
+                        href="/api/ebook/download"
+                        download="Not_Alone_-_Adebayo_Akinrinola.pdf"
+                        onClick={handleDownloadStarted}
+                        className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-md bg-[#E85D04] px-7 py-3 text-sm font-semibold tracking-wide text-white hover:bg-[#D04E00] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717]"
                       >
-                        BUY NOW – ₦{book.priceNgn.toLocaleString('en-NG')}
-                        <ArrowRight className="h-4 w-4" />
-                      </button>
+                        <FileDown className="h-4 w-4" />
+                        DOWNLOAD YOUR BOOK
+                      </a>
                     </div>
+
+                    {downloadStarted && (
+                      <div className="mt-4 flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-800">
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
+                        <span>
+                          Your free copy of <strong>{book.title}</strong> ({book.pageCount}-page PDF)
+                          is downloading now.
+                        </span>
+                      </div>
+                    )}
 
                     <div className="mt-5 pt-4 border-t border-[#EFECE6] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-[#525252]">
                       <div className="flex items-center gap-2">
@@ -197,30 +213,15 @@ export default function App() {
                         <span>Direct {book.pageCount}-page PDF download</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Lock className="h-4 w-4 text-[#E85D04] shrink-0" />
-                        <span>Secured by Paystack</span>
+                        <ShieldCheck className="h-4 w-4 text-[#E85D04] shrink-0" />
+                        <span>Free — no payment required</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <ShieldCheck className="h-4 w-4 text-[#E85D04] shrink-0" />
-                        <span>Pay once, keep forever</span>
+                        <BookOpen className="h-4 w-4 text-[#E85D04] shrink-0" />
+                        <span>Save &amp; read offline anywhere</span>
                       </div>
                     </div>
                   </div>
-
-                  <p className="mt-4 text-xs text-[#737373]">
-                    Already purchased?{' '}
-                    <a
-                      href="/recover"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigate('/recover');
-                      }}
-                      className="font-medium text-[#171717] underline underline-offset-4 hover:text-[#E85D04]"
-                    >
-                      Recover your secure download link via email verification
-                    </a>
-                    .
-                  </p>
                 </div>
               </div>
             </section>
@@ -279,12 +280,12 @@ export default function App() {
             >
               <div className="mx-auto max-w-6xl px-6">
                 <div className="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-10 items-center">
-                  <div className="overflow-hidden rounded-lg border border-[#E7E5E0] bg-white aspect-[521/691] max-w-[260px]">
+                  <div className="overflow-hidden rounded-lg border border-[#E7E5E0] bg-white aspect-[3/4] max-w-[260px]">
                     <img
-                      src={authorPortraitImg}
+                      src={AUTHOR_PORTRAIT_PATH}
                       alt={book.author}
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover object-top"
                     />
                   </div>
 
@@ -309,13 +310,15 @@ export default function App() {
                     </div>
 
                     <div className="mt-6 flex flex-wrap items-center gap-4">
-                      <button
-                        type="button"
-                        onClick={() => setCheckoutOpen(true)}
-                        className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-[#E85D04] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#D04E00] transition-colors cursor-pointer tabular-nums"
+                      <a
+                        href="/api/ebook/download"
+                        download="Not_Alone_-_Adebayo_Akinrinola.pdf"
+                        onClick={handleDownloadStarted}
+                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#E85D04] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#D04E00] transition-colors"
                       >
-                        BUY NOW – ₦{book.priceNgn.toLocaleString('en-NG')}
-                      </button>
+                        <FileDown className="h-4 w-4" />
+                        DOWNLOAD YOUR BOOK — FREE
+                      </a>
                       <span className="text-xs text-[#737373]">
                         Instant PDF Download · ISBN {book.isbn}
                       </span>
@@ -339,14 +342,12 @@ export default function App() {
           </div>
           <div className="flex items-center gap-6">
             <a
-              href="/recover"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate('/recover');
-              }}
+              href="/api/ebook/download"
+              download="Not_Alone_-_Adebayo_Akinrinola.pdf"
+              onClick={handleDownloadStarted}
               className="hover:text-[#171717] transition-colors"
             >
-              Recover Purchase
+              Free PDF Download
             </a>
             <a
               href="/admin"
@@ -361,12 +362,6 @@ export default function App() {
           </div>
         </div>
       </footer>
-
-      <CheckoutModal
-        book={book}
-        isOpen={checkoutOpen}
-        onClose={() => setCheckoutOpen(false)}
-      />
     </div>
   );
 }

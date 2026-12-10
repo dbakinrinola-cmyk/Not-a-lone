@@ -13,6 +13,7 @@ export interface BookPublicInfo {
   publicationDate: string;
   pageCount: number;
   priceNgn: number;
+  isFree?: boolean;
   currency: string;
   description: string;
   downloadTtlHours: number;

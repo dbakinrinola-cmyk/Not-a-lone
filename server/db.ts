@@ -7,8 +7,8 @@ export const ROOT_DIR = process.cwd();
 export const STORAGE_DIR = path.resolve(ROOT_DIR, 'storage');
 export const PRIVATE_STORAGE_DIR = path.resolve(STORAGE_DIR, 'private');
 export const DEFAULT_PDF_STORAGE_NAME = 'Not_Alone_-_Adebayo_Akinrinola.pdf';
-export const FIXED_PRICE_NGN = 7500;
-export const FIXED_PRICE_KOBO = 750000;
+export const FIXED_PRICE_NGN = 0;
+export const FIXED_PRICE_KOBO = 0;
 export const FIXED_CURRENCY = 'NGN';
 
 export interface BookSettings {
@@ -277,6 +277,8 @@ export function getDb(): DatabaseSync {
       sha256,
       new Date().toISOString()
     );
+  } else {
+    db.prepare('UPDATE book_settings SET price_ngn = 0 WHERE id = 1').run();
   }
 
   dbInstance = db;

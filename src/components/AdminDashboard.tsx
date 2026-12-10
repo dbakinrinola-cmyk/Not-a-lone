@@ -661,7 +661,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <p className="mt-2 font-mono text-2xl font-semibold text-[#18181B] tabular-nums">
                         ₦{overview.metrics.totalRevenueNgn.toLocaleString('en-NG')}
                       </p>
-                      <p className="mt-1 text-xs text-[#71717A]">NGN · ₦7,500 per copy</p>
+                      <p className="mt-1 text-xs text-[#71717A]">Current Edition · Free Download</p>
                     </div>
 
                     <div className="rounded-lg border border-[#E4E4E7] bg-white p-5">
@@ -1016,11 +1016,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           Book Information Management
                         </h2>
                         <p className="text-xs text-[#71717A]">
-                          Selling price is locked at ₦7,500 NGN one-time payment.
+                          Distribution is set to Free PDF Download for all visitors.
                         </p>
                       </div>
-                      <span className="font-mono text-sm font-semibold text-[#18181B] tabular-nums">
-                        ₦7,500 NGN
+                      <span className="font-mono text-sm font-semibold text-emerald-700">
+                        FREE
                       </span>
                     </div>
 

@@ -300,14 +300,15 @@ export function createApp() {
     next();
   });
 
-  // Never expose private PDFs or legacy public upload paths through unrestricted URLs
-  app.use(['/storage', '/assets/aistudio'], (_req, res) => {
+  // Never expose private PDFs through unrestricted URLs
+  app.use('/storage', (_req, res) => {
     res.status(403).json({ error: 'Direct access to private files is forbidden.' });
   });
   app.use((req, res, next) => {
     if (
       req.path.toLowerCase().endsWith('.pdf') &&
       !req.path.startsWith('/api/downloads/') &&
+      !req.path.startsWith('/api/ebook/download') &&
       !req.path.startsWith('/api/admin/ebook/download')
     ) {
       res.status(403).json({ error: 'Direct PDF access is forbidden.' });
@@ -450,7 +451,8 @@ export function createApp() {
       publisher: book.publisher,
       publicationDate: book.publicationDate,
       pageCount: book.pageCount,
-      priceNgn: FIXED_PRICE_NGN,
+      priceNgn: 0,
+      isFree: true,
       currency: FIXED_CURRENCY,
       description: book.description,
       downloadTtlHours: book.downloadTtlHours,
@@ -459,6 +461,56 @@ export function createApp() {
       paystackConfigured: isPaystackConfigured(),
       smtpConfigured: isSmtpConfigured(),
     });
+  });
+
+  // --- Free Direct PDF Download (Attachment Only, Logged) ---
+  app.get('/api/ebook/download', (req: Request, res: Response) => {
+    const book = getBookSettings();
+    let pdfPath: string;
+    try {
+      pdfPath = resolvePrivatePdfPath(book.activePdfStorageName);
+    } catch {
+      logDownloadAttempt({
+        tokenId: null,
+        paymentId: null,
+        reference: 'FREE_DOWNLOAD',
+        email: null,
+        outcome: 'file_missing',
+        req,
+      });
+      res.status(500).json({ error: 'Ebook file path error.' });
+      return;
+    }
+
+    if (!fs.existsSync(pdfPath)) {
+      logDownloadAttempt({
+        tokenId: null,
+        paymentId: null,
+        reference: 'FREE_DOWNLOAD',
+        email: null,
+        outcome: 'file_missing',
+        req,
+      });
+      res.status(404).json({ error: 'Ebook PDF file could not be located on the server.' });
+      return;
+    }
+
+    logDownloadAttempt({
+      tokenId: null,
+      paymentId: null,
+      reference: 'FREE_DOWNLOAD',
+      email: 'free-reader',
+      outcome: 'completed',
+      req,
+    });
+
+    const downloadName = path.basename(book.activePdfFilename).replace(/[^a-zA-Z0-9._-]/g, '_');
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.sendFile(pdfPath);
   });
 
   // --- Paystack Checkout Initialization ---
