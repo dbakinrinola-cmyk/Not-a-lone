@@ -308,7 +308,7 @@ export function createApp() {
     if (
       req.path.toLowerCase().endsWith('.pdf') &&
       !req.path.startsWith('/api/downloads/') &&
-      !req.path.startsWith('/api/ebook/download') &&
+      !req.path.startsWith('/api/ebook/') &&
       !req.path.startsWith('/api/admin/ebook/download')
     ) {
       res.status(403).json({ error: 'Direct PDF access is forbidden.' });
@@ -464,7 +464,7 @@ export function createApp() {
   });
 
   // --- Free Direct PDF Download (Attachment Only, Logged) ---
-  app.get('/api/ebook/download', (req: Request, res: Response) => {
+  app.get(['/api/ebook/download', '/api/ebook/Not_Alone_-_Adebayo_Akinrinola.pdf'], (req: Request, res: Response) => {
     const book = getBookSettings();
     let pdfPath: string;
     try {

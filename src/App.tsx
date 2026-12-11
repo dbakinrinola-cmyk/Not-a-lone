@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, FileDown, ShieldCheck, BookOpen } from 'lucide-react';
+import { AlertCircle, CheckCircle2, FileDown, ShieldCheck, BookOpen } from 'lucide-react';
 import bookCoverImg from './assets/images/book-cover.png';
 import { TopBar } from './components/TopBar';
 import { PaymentSuccessView } from './components/PaymentSuccessView';
 import { DownloadAuthView } from './components/DownloadAuthView';
 import { RecoverPurchaseView } from './components/RecoverPurchaseView';
 import { AdminDashboard } from './components/AdminDashboard';
+import { downloadPdfFromApi } from './utils/downloadPdf';
 import type { BookPublicInfo } from './types';
 
 const AUTHOR_PORTRAIT_PATH =
@@ -54,7 +55,9 @@ function parseRoute() {
 export default function App() {
   const [route, setRoute] = useState(parseRoute);
   const [book, setBook] = useState<BookPublicInfo>(FALLBACK_BOOK);
+  const [downloading, setDownloading] = useState(false);
   const [downloadStarted, setDownloadStarted] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const loadBook = useCallback(() => {
     fetch('/api/book')
@@ -85,9 +88,24 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  const handleDownloadStarted = () => {
-    setDownloadStarted(true);
-  };
+  const handleDownloadPdf = useCallback(async () => {
+    if (downloading) return;
+    setDownloading(true);
+    setDownloadError(null);
+    try {
+      await downloadPdfFromApi(
+        '/api/ebook/Not_Alone_-_Adebayo_Akinrinola.pdf',
+        'Not_Alone_-_Adebayo_Akinrinola.pdf'
+      );
+      setDownloadStarted(true);
+    } catch (err) {
+      setDownloadError(
+        err instanceof Error ? err.message : 'Unable to download PDF right now.'
+      );
+    } finally {
+      setDownloading(false);
+    }
+  }, [downloading]);
 
   // Admin workspace route
   if (route.path === '/admin' || route.path.startsWith('/admin/')) {
@@ -107,7 +125,8 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#FAFAF8] text-[#171717]">
       <TopBar
         onNavigate={navigate}
-        onDownloadClick={handleDownloadStarted}
+        onDownloadClick={handleDownloadPdf}
+        downloading={downloading}
         isStorefront={isStorefront}
       />
 
@@ -181,28 +200,34 @@ export default function App() {
                             Free
                           </span>
                           <span className="text-xs font-medium text-[#737373]">
-                            Instant download · No sign-up required
+                            Instant PDF download · No sign-up required
                           </span>
                         </div>
                       </div>
 
-                      <a
-                        href="/api/ebook/download"
-                        download="Not_Alone_-_Adebayo_Akinrinola.pdf"
-                        onClick={handleDownloadStarted}
-                        className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-md bg-[#E85D04] px-7 py-3 text-sm font-semibold tracking-wide text-white hover:bg-[#D04E00] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717]"
+                      <button
+                        type="button"
+                        disabled={downloading}
+                        onClick={handleDownloadPdf}
+                        className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-md bg-[#E85D04] px-7 py-3 text-sm font-semibold tracking-wide text-white hover:bg-[#D04E00] disabled:opacity-60 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717]"
                       >
                         <FileDown className="h-4 w-4" />
-                        DOWNLOAD YOUR BOOK
-                      </a>
+                        {downloading ? 'DOWNLOADING PDF...' : 'DOWNLOAD YOUR BOOK'}
+                      </button>
                     </div>
 
-                    {downloadStarted && (
+                    {downloadError && (
+                      <div className="mt-4 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800">
+                        <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
+                        <span>{downloadError}</span>
+                      </div>
+                    )}
+
+                    {downloadStarted && !downloadError && (
                       <div className="mt-4 flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-800">
                         <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
                         <span>
-                          Your free copy of <strong>{book.title}</strong> ({book.pageCount}-page PDF)
-                          is downloading now.
+                          Saved <strong>Not_Alone_-_Adebayo_Akinrinola.pdf</strong> ({book.pageCount}-page PDF).
                         </span>
                       </div>
                     )}
@@ -310,15 +335,15 @@ export default function App() {
                     </div>
 
                     <div className="mt-6 flex flex-wrap items-center gap-4">
-                      <a
-                        href="/api/ebook/download"
-                        download="Not_Alone_-_Adebayo_Akinrinola.pdf"
-                        onClick={handleDownloadStarted}
-                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#E85D04] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#D04E00] transition-colors"
+                      <button
+                        type="button"
+                        disabled={downloading}
+                        onClick={handleDownloadPdf}
+                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#E85D04] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#D04E00] disabled:opacity-60 transition-colors cursor-pointer"
                       >
                         <FileDown className="h-4 w-4" />
-                        DOWNLOAD YOUR BOOK — FREE
-                      </a>
+                        {downloading ? 'DOWNLOADING PDF...' : 'DOWNLOAD YOUR BOOK — FREE'}
+                      </button>
                       <span className="text-xs text-[#737373]">
                         Instant PDF Download · ISBN {book.isbn}
                       </span>
@@ -341,14 +366,13 @@ export default function App() {
             <span className="font-mono">ISBN {book.isbn}</span>
           </div>
           <div className="flex items-center gap-6">
-            <a
-              href="/api/ebook/download"
-              download="Not_Alone_-_Adebayo_Akinrinola.pdf"
-              onClick={handleDownloadStarted}
-              className="hover:text-[#171717] transition-colors"
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              className="hover:text-[#171717] transition-colors cursor-pointer"
             >
               Free PDF Download
-            </a>
+            </button>
             <a
               href="/admin"
               onClick={(e) => {

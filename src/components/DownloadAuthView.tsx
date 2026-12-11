@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Download, AlertCircle, Clock, ArrowLeft } from 'lucide-react';
 import bookCoverImg from '../assets/images/book-cover.png';
+import { downloadPdfFromApi } from '../utils/downloadPdf';
 import type { DownloadTokenInfo } from '../types';
 
 interface DownloadAuthViewProps {
@@ -16,6 +17,8 @@ export const DownloadAuthView: React.FC<DownloadAuthViewProps> = ({
 }) => {
   const [loading, setLoading] = useState(true);
   const [info, setInfo] = useState<DownloadTokenInfo | null>(null);
+  const [downloading, setDownloading] = useState(false);
+  const [dlError, setDlError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -37,6 +40,21 @@ export const DownloadAuthView: React.FC<DownloadAuthViewProps> = ({
       active = false;
     };
   }, [token]);
+
+  const handleDownload = async () => {
+    setDownloading(true);
+    setDlError(null);
+    try {
+      await downloadPdfFromApi(
+        `/api/downloads/${encodeURIComponent(token)}`,
+        'Not_Alone_-_Adebayo_Akinrinola.pdf'
+      );
+    } catch (err) {
+      setDlError(err instanceof Error ? err.message : 'Unable to download PDF.');
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -67,10 +85,6 @@ export const DownloadAuthView: React.FC<DownloadAuthViewProps> = ({
                 Download link unavailable
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-[#525252]">{reasonMessage}</p>
-              <p className="mt-2 text-sm text-[#525252]">
-                If you already purchased <strong>NOT ALONE</strong>, verify your purchase email to
-                generate a fresh download link.
-              </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <button
                   type="button"
@@ -142,14 +156,15 @@ export const DownloadAuthView: React.FC<DownloadAuthViewProps> = ({
         </div>
 
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <a
-            href={`/api/downloads/${token}`}
-            download="Not_Alone_-_Adebayo_Akinrinola.pdf"
-            className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-md bg-[#E85D04] px-7 py-3 text-sm font-semibold tracking-wide text-white hover:bg-[#D04E00] transition-colors"
+          <button
+            type="button"
+            disabled={downloading}
+            onClick={handleDownload}
+            className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-md bg-[#E85D04] px-7 py-3 text-sm font-semibold tracking-wide text-white hover:bg-[#D04E00] disabled:opacity-60 transition-colors cursor-pointer"
           >
             <Download className="h-4 w-4" />
-            DOWNLOAD YOUR BOOK
-          </a>
+            {downloading ? 'DOWNLOADING PDF...' : 'DOWNLOAD YOUR BOOK'}
+          </button>
 
           <button
             type="button"
@@ -160,6 +175,10 @@ export const DownloadAuthView: React.FC<DownloadAuthViewProps> = ({
             Back to Storefront
           </button>
         </div>
+
+        {dlError && (
+          <p className="mt-4 text-xs text-red-700">{dlError}</p>
+        )}
 
         {expiresLabel && (
           <p className="mt-5 flex items-center gap-2 text-xs text-[#737373]">

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, CheckCircle2, Download, Mail, ShieldCheck, AlertCircle } from 'lucide-react';
+import { downloadPdfFromApi } from '../utils/downloadPdf';
 import type { VerifiedPurchaseResult } from '../types';
 
 interface RecoverPurchaseViewProps {
@@ -11,6 +12,7 @@ export const RecoverPurchaseView: React.FC<RecoverPurchaseViewProps> = ({ onRetu
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [unlockedData, setUnlockedData] = useState<VerifiedPurchaseResult | null>(null);
@@ -217,14 +219,35 @@ export const RecoverPurchaseView: React.FC<RecoverPurchaseViewProps> = ({ onRetu
               </p>
             </div>
 
-            <a
-              href={`/api/downloads/${unlockedData.download.token}`}
-              download="Not_Alone_-_Adebayo_Akinrinola.pdf"
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md bg-[#E85D04] px-6 py-3 text-sm font-semibold tracking-wide text-white hover:bg-[#D04E00] transition-colors"
+            {error && (
+              <div className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3.5 py-3 text-xs text-red-800">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              disabled={downloading}
+              onClick={async () => {
+                setDownloading(true);
+                setError(null);
+                try {
+                  await downloadPdfFromApi(
+                    `/api/downloads/${encodeURIComponent(unlockedData.download.token)}`,
+                    'Not_Alone_-_Adebayo_Akinrinola.pdf'
+                  );
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : 'Unable to download PDF.');
+                } finally {
+                  setDownloading(false);
+                }
+              }}
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md bg-[#E85D04] px-6 py-3 text-sm font-semibold tracking-wide text-white hover:bg-[#D04E00] disabled:opacity-60 transition-colors cursor-pointer"
             >
               <Download className="h-4 w-4" />
-              DOWNLOAD YOUR BOOK
-            </a>
+              {downloading ? 'DOWNLOADING PDF...' : 'DOWNLOAD YOUR BOOK'}
+            </button>
           </div>
         )}
       </div>

@@ -4,12 +4,14 @@ import { Download } from 'lucide-react';
 interface TopBarProps {
   onNavigate: (path: string) => void;
   onDownloadClick: () => void;
+  downloading: boolean;
   isStorefront: boolean;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
   onNavigate,
   onDownloadClick,
+  downloading,
   isStorefront,
 }) => {
   const scrollOrNavigate = (hash: string) => {
@@ -68,15 +70,15 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         {/* Zone 3: 1 Primary CTA */}
         <div className="shrink-0">
-          <a
-            href="/api/ebook/download"
-            download="Not_Alone_-_Adebayo_Akinrinola.pdf"
+          <button
+            type="button"
+            disabled={downloading}
             onClick={onDownloadClick}
-            className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md bg-[#E85D04] px-4 py-2 text-xs font-semibold tracking-wide text-white hover:bg-[#D04E00] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717]"
+            className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md bg-[#E85D04] px-4 py-2 text-xs font-semibold tracking-wide text-white hover:bg-[#D04E00] disabled:opacity-60 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717]"
           >
             <Download className="h-3.5 w-3.5" />
-            DOWNLOAD FREE PDF
-          </a>
+            {downloading ? 'DOWNLOADING...' : 'DOWNLOAD FREE PDF'}
+          </button>
         </div>
       </div>
     </header>

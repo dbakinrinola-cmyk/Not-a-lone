@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Download, AlertCircle, ArrowLeft, Clock, Mail } from 'lucide-react';
 import bookCoverImg from '../assets/images/book-cover.png';
+import { downloadPdfFromApi } from '../utils/downloadPdf';
 import type { VerifiedPurchaseResult } from '../types';
 
 interface PaymentSuccessViewProps {
@@ -17,6 +18,7 @@ export const PaymentSuccessView: React.FC<PaymentSuccessViewProps> = ({
   const [loading, setLoading] = useState(true);
   const [result, setResult] = useState<VerifiedPurchaseResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -105,11 +107,22 @@ export const PaymentSuccessView: React.FC<PaymentSuccessViewProps> = ({
     );
   }
 
-  const downloadHref = `/api/downloads/${result.download.token}`;
+  const downloadHref = `/api/downloads/${encodeURIComponent(result.download.token)}`;
   const expiresLabel = new Date(result.download.expiresAt).toLocaleString(undefined, {
     dateStyle: 'medium',
     timeStyle: 'short',
   });
+
+  const handleDownload = async () => {
+    setDownloading(true);
+    try {
+      await downloadPdfFromApi(downloadHref, 'Not_Alone_-_Adebayo_Akinrinola.pdf');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to download PDF.');
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   return (
     <section className="mx-auto max-w-3xl px-6 py-14 sm:py-20">
@@ -170,14 +183,15 @@ export const PaymentSuccessView: React.FC<PaymentSuccessViewProps> = ({
         </div>
 
         <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <a
-            href={downloadHref}
-            download="Not_Alone_-_Adebayo_Akinrinola.pdf"
-            className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-md bg-[#E85D04] px-7 py-3 text-sm font-semibold tracking-wide text-white hover:bg-[#D04E00] transition-colors"
+          <button
+            type="button"
+            disabled={downloading}
+            onClick={handleDownload}
+            className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-md bg-[#E85D04] px-7 py-3 text-sm font-semibold tracking-wide text-white hover:bg-[#D04E00] disabled:opacity-60 transition-colors cursor-pointer"
           >
             <Download className="h-4 w-4" />
-            DOWNLOAD YOUR BOOK
-          </a>
+            {downloading ? 'DOWNLOADING PDF...' : 'DOWNLOAD YOUR BOOK'}
+          </button>
 
           <button
             type="button"
